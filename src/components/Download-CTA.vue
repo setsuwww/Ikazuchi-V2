@@ -1,4 +1,3 @@
-
 <script setup>
 import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 
@@ -81,7 +80,6 @@ const resolvedPlatforms = computed(() => {
 // ASCII ANIMATION
 // ==========================================
 
-
 const ASCII_CHARS = "!@#$%&*+=-:;?/\\|<>[]{}01";
 
 const ASCII_ROWS = 12;
@@ -93,23 +91,19 @@ let asciiInterval = null;
 let motionQuery = null;
 
 function randomAsciiCharacter() {
-  return ASCII_CHARS[
-    Math.floor(Math.random() * ASCII_CHARS.length)
-  ];
+  return ASCII_CHARS[Math.floor(Math.random() * ASCII_CHARS.length)];
 }
 
 function generateAsciiLine() {
-  return Array.from(
-    { length: ASCII_COLUMNS },
-    () => randomAsciiCharacter()
+  return Array.from({ length: ASCII_COLUMNS }, () =>
+    randomAsciiCharacter()
   ).join("");
 }
 
 function generateAscii() {
-  return Array.from(
-    { length: ASCII_ROWS },
-    () => generateAsciiLine()
-  ).join("\n");
+  return Array.from({ length: ASCII_ROWS }, () => generateAsciiLine()).join(
+    "\n"
+  );
 }
 
 function initializeAscii() {
@@ -126,11 +120,8 @@ function animateAscii() {
   const next = { ...asciiArt.value };
 
   for (const platform of resolvedPlatforms.value) {
-    const lines = (
-      next[platform.id] || generateAscii()
-    ).split("\n");
+    const lines = (next[platform.id] || generateAscii()).split("\n");
 
-    // Lebih banyak karakter berubah setiap interval.
     for (let i = 0; i < 6; i++) {
       const row = Math.floor(Math.random() * ASCII_ROWS);
       const column = Math.floor(Math.random() * ASCII_COLUMNS);
@@ -172,9 +163,7 @@ function handleMotionChange(event) {
 onMounted(() => {
   initializeAscii();
 
-  motionQuery = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
+  motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   motionQuery.addEventListener("change", handleMotionChange);
 
@@ -186,10 +175,7 @@ onMounted(() => {
 onUnmounted(() => {
   stopAsciiAnimation();
 
-  motionQuery?.removeEventListener(
-    "change",
-    handleMotionChange
-  );
+  motionQuery?.removeEventListener("change", handleMotionChange);
 
   motionQuery = null;
 });
@@ -210,7 +196,6 @@ watch(
     class="w-full border-t border-zinc-200/80 bg-white px-4 py-16 text-zinc-950 sm:px-6 lg:px-8 lg:py-20"
   >
     <div class="mx-auto max-w-5xl">
-
       <!-- Section Header -->
       <div
         class="mb-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-end"
@@ -237,15 +222,11 @@ watch(
 
       <!-- Download Cards -->
       <div class="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
-
         <article
           v-for="item in resolvedPlatforms"
           :key="item.id"
-          class="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white transition-colors duration-200 hover:border-zinc-300 motion-reduce:transition-none"
+          class="group flex h-full flex-col justify-between overflow-hidden rounded-sm border border-zinc-200 bg-white transition-colors duration-200 hover:border-zinc-300 motion-reduce:transition-none"
         >
-
-          <!-- ASCII Artwork -->
-
           <!-- ASCII Artwork -->
           <div
             aria-hidden="true"
@@ -257,11 +238,11 @@ watch(
             }"
           >
             <pre
-              class="ascii-art select-none font-mono text-[10px] leading-[1.4] tracking-[0.22em] text-zinc-300 transition-colors duration-300 motion-reduce:transition-none"
+              class="ascii-art select-none font-mono text-[10px] leading-[1.4] tracking-[0.22em] transition-colors duration-300 motion-reduce:transition-none"
               :class="{
-                'group-hover:text-violet-400': item.id === 'windows',
-                'group-hover:text-blue-400': item.id === 'linux',
-                'group-hover:text-cyan-400': item.id === 'macos',
+                'text-[#8fa3bf] group-hover:text-[#2563EB]': item.id === 'windows',
+                'text-[#bfa18f] group-hover:text-[#EA580C]': item.id === 'linux',
+                'text-zinc-400 group-hover:text-[#18181B]': item.id === 'macos',
               }"
             >{{ asciiArt[item.id] }}</pre>
 
@@ -272,24 +253,28 @@ watch(
             <div class="ascii-fade"></div>
           </div>
 
-
           <!-- Platform Information -->
           <div
             class="flex flex-1 flex-col justify-between bg-white px-5 pb-5 pt-2 sm:px-6 sm:pb-6"
           >
             <div>
-
               <!-- OS Identity -->
               <div class="flex items-center gap-2.5">
-
                 <span
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-900"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-zinc-200 transition-colors duration-200 motion-reduce:transition-none"
+                  :class="{
+                    'bg-[#EFF6FF] group-hover:border-[#2563EB] group-hover:bg-[#2563EB]':
+                      item.id === 'windows',
+                    'bg-[#FFF7ED] group-hover:border-[#EA580C] group-hover:bg-[#EA580C]':
+                      item.id === 'linux',
+                    'bg-[#F4F4F5] group-hover:border-[#18181B] group-hover:bg-[#18181B]':
+                      item.id === 'macos',
+                  }"
                 >
-
                   <!-- Windows -->
                   <svg
                     v-if="item.id === 'windows'"
-                    class="h-4 w-4 text-sky-600"
+                    class="h-4 w-4 text-[#2563EB] transition-colors duration-200 group-hover:text-white motion-reduce:transition-none"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     role="img"
@@ -303,7 +288,7 @@ watch(
                   <!-- Linux -->
                   <svg
                     v-else-if="item.id === 'linux'"
-                    class="h-4 w-4 text-amber-600"
+                    class="h-4 w-4 text-[#EA580C] transition-colors duration-200 group-hover:text-white motion-reduce:transition-none"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -320,7 +305,7 @@ watch(
                   <!-- macOS -->
                   <svg
                     v-else
-                    class="h-4 w-4 text-zinc-900"
+                    class="h-4 w-4 text-[#18181B] transition-colors duration-200 group-hover:text-white motion-reduce:transition-none"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     role="img"
@@ -330,7 +315,6 @@ watch(
                       d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.89-1.02 3.01 1.09.08 2.21-.53 2.88-1.36"
                     />
                   </svg>
-
                 </span>
 
                 <div>
@@ -344,7 +328,6 @@ watch(
                     {{ item.description }}
                   </p>
                 </div>
-
               </div>
 
               <!-- Architecture & Package -->
@@ -357,17 +340,23 @@ watch(
                   {{ item.architecture }}
                 </span>
               </div>
-
             </div>
 
             <!-- Download Action -->
             <div class="mt-5">
-
               <a
                 v-if="item.available"
                 :href="item.downloadUrl"
                 download
-                class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors duration-200 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white group-hover:border-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 motion-reduce:transition-none"
+                class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                :class="{
+                  'hover:border-[#2563EB] hover:bg-[#2563EB] active:border-[#1D4ED8] active:bg-[#1D4ED8] focus-visible:outline-[#2563EB]':
+                    item.id === 'windows',
+                  'hover:border-[#EA580C] hover:bg-[#EA580C] active:border-[#C2410C] active:bg-[#C2410C] focus-visible:outline-[#EA580C]':
+                    item.id === 'linux',
+                  'hover:border-[#18181B] hover:bg-[#18181B] active:border-[#09090B] active:bg-[#09090B] focus-visible:outline-[#18181B]':
+                    item.id === 'macos',
+                }"
               >
                 <svg
                   class="h-3.5 w-3.5 shrink-0"
@@ -379,9 +368,7 @@ watch(
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
-                  />
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
@@ -394,38 +381,35 @@ watch(
                 type="button"
                 disabled
                 aria-disabled="true"
-                class="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-4 font-mono text-xs font-medium text-zinc-400"
+                class="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-2 rounded-sm border border-zinc-200 bg-zinc-50 px-4 font-mono text-xs font-medium text-zinc-400"
               >
                 <span>Download Unavailable</span>
               </button>
-
             </div>
           </div>
         </article>
-
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-
 .ascii-container {
   isolation: isolate;
-  --ascii-glow: 139, 92, 246;
+  --ascii-glow: 37, 99, 235;
 }
 
 /* Platform Colors */
 .ascii-windows {
-  --ascii-glow: 139, 92, 246;
+  --ascii-glow: 37, 99, 235;
 }
 
 .ascii-linux {
-  --ascii-glow: 59, 130, 246;
+  --ascii-glow: 234, 88, 12;
 }
 
 .ascii-macos {
-  --ascii-glow: 6, 182, 212;
+  --ascii-glow: 24, 24, 27;
 }
 
 /* ASCII Texture */
@@ -544,5 +528,4 @@ watch(
     opacity: 0;
   }
 }
-
 </style>

@@ -1,134 +1,197 @@
-import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
+import { ref, computed, onUnmounted } from "vue";
 
-gsap.registerPlugin(ScrollTrigger);
+/**
+ * Menghitung total karakter dari struktur baris bertoken.
+ */
+export function countSnippetChars(lines) {
+  let total = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const tokens = lines[i].tokens;
+    for (let j = 0; j < tokens.length; j++) {
+      total += tokens[j].text.length;
+    }
+  }
+  return total;
+}
 
-export function setupFeaturesShowcase({
-  sectionEl,
-  transitionEl,
-  trackEl,
-  onFeatureIndexChange,
-  onMinifyProgress,
-  onSimplifyActive,
-  onCompareActive,
-  onReducedMotionChange,
-}) {
-  if (!sectionEl || !transitionEl || !trackEl) {
+/**
+ * Memotong baris bertoken secara aman berdasarkan jumlah karakter terlihat (visibleCount)
+ * tanpa menggunakan v-html dan tanpa menggeser layout.
+ */
+export function sliceSnippetLines(lines, visibleCount) {
+  let remaining = visibleCount;
+  let activeLineIndex = -1;
+
+  const rendered = lines.map((line, lineIdx) => {
+    const slicedTokens = [];
+    let lineCharsTotal = 0;
+
+    for (let i = 0; i < line.tokens.length; i++) {
+      const tok = line.tokens[i];
+      lineCharsTotal += tok.text.length;
+
+      if (remaining > 0) {
+        const take = Math.min(remaining, tok.text.length);
+        slicedTokens.push({
+          text: tok.text.slice(0, take),
+          cls: tok.cls,
+        });
+        remaining -= take;
+      }
+    }
+
+    const hasTypedContent = slicedTokens.length > 0;
+    if (hasTypedContent && remaining >= 0) {
+      activeLineIndex = lineIdx;
+    }
+
     return {
-      jumpToFeature: () => {},
-      cleanup: () => {},
+      num: line.num,
+      state: line.state || "normal",
+      tokens: slicedTokens,
+      isComplete: remaining > 0 || (remaining === 0 && lineCharsTotal > 0),
     };
+  });
+
+  if (activeLineIndex === -1 && lines.length > 0) {
+    activeLineIndex = 0;
   }
 
-  let featureTrigger = null;
+  return {
+    lines: rendered,
+    activeLineIndex,
+  };
+}
 
-  const ctx = gsap.context(() => {
-    const mm = gsap.matchMedia();
+/**
+ * Composable pengetikan kode berbasis requestAnimationFrame yang efisien.
+ */
+export function useCodeTyper(linesRef, options = {}) {
+  const charsPerSecond = options.charsPerSecond ?? 78;
+  const onComplete = options.onComplete ?? null;
 
-    // Reduced Motion: langsung tampilkan latar gelap & seluruh fitur statis
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      onReducedMotionChange?.(true);
-      gsap.set(sectionEl, { backgroundColor: "#080808" });
-      onMinifyProgress?.(1);
-      onSimplifyActive?.(true);
-      onCompareActive?.(true);
-    });
+  const visibleChars = ref(0);
+  const isTyping = ref(false);
+  const isDone = ref(false);
 
-    // Normal Motion: Transisi halus White (#FFFFFF) -> #080808
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      onReducedMotionChange?.(false);
+  const totalChars = computed(() => countSnippetChars(linesRef.value));
 
-      gsap.set(sectionEl, { backgroundColor: "#ffffff" });
+  let rafId = null;
+  let lastTimestamp = 0;
+  let accumulator = 0;
 
-      // 1. Transisi warna latar bertahap sinkron dengan scroll
-      const bgTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: transitionEl,
-          start: "top 88%",
-          end: "bottom 25%",
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      });
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      bgTl
-        .to(sectionEl, { backgroundColor: "#d4d4d8", ease: "none", duration: 1 })
-        .to(sectionEl, { backgroundColor: "#52525b", ease: "none", duration: 1 })
-        .to(sectionEl, { backgroundColor: "#18181b", ease: "none", duration: 1 })
-        .to(sectionEl, { backgroundColor: "#080808", ease: "none", duration: 1 });
-    });
-
-    // Desktop (>= 1024px): Sticky feature progression 01 -> 02 -> 03
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      featureTrigger = ScrollTrigger.create({
-        trigger: trackEl,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const p = self.progress;
-
-          if (p < 0.34) {
-            onFeatureIndexChange?.(0);
-            onMinifyProgress?.(Math.min(1, Math.max(0, (p - 0.1) / 0.16)));
-            onSimplifyActive?.(false);
-            onCompareActive?.(false);
-          } else if (p < 0.68) {
-            onFeatureIndexChange?.(1);
-            onMinifyProgress?.(1);
-            onSimplifyActive?.(p >= 0.44);
-            onCompareActive?.(false);
-          } else {
-            onFeatureIndexChange?.(2);
-            onMinifyProgress?.(1);
-            onSimplifyActive?.(true);
-            onCompareActive?.(p >= 0.75);
-          }
-        },
-      });
-    });
-
-    // Mobile & Tablet (< 1024px): Tumpuk vertikal, picu animasi saat masuk viewport
-    mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-      const mobileTriggers = [
-        { selector: '[data-mobile-feature="0"]', cb: () => onMinifyProgress?.(1) },
-        { selector: '[data-mobile-feature="1"]', cb: () => onSimplifyActive?.(true) },
-        { selector: '[data-mobile-feature="2"]', cb: () => onCompareActive?.(true) },
-      ];
-
-      mobileTriggers.forEach(({ selector, cb }) => {
-        const el = sectionEl.querySelector(selector);
-        if (!el) return;
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 65%",
-          onEnter: cb,
-          onLeaveBack: () => {
-            if (selector.includes("0")) onMinifyProgress?.(0);
-            if (selector.includes("1")) onSimplifyActive?.(false);
-            if (selector.includes("2")) onCompareActive?.(false);
-          },
-        });
-      });
-    });
-  }, sectionEl);
-
-  const jumpToFeature = (index) => {
-    if (!featureTrigger) return;
-    const targets = [0.16, 0.5, 0.84];
-    const targetP = targets[index] ?? 0;
-    const y =
-      featureTrigger.start +
-      (featureTrigger.end - featureTrigger.start) * targetP;
-    window.scrollTo({ top: y, behavior: "smooth" });
+  const stop = () => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    isTyping.value = false;
   };
 
+  const step = (timestamp) => {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const delta = timestamp - lastTimestamp;
+    lastTimestamp = timestamp;
+
+    accumulator += (delta / 1000) * charsPerSecond;
+    const advance = Math.floor(accumulator);
+
+    if (advance > 0) {
+      accumulator -= advance;
+      const next = Math.min(totalChars.value, visibleChars.value + advance);
+      visibleChars.value = next;
+
+      if (next >= totalChars.value) {
+        stop();
+        isDone.value = true;
+        onComplete?.();
+        return;
+      }
+    }
+
+    rafId = window.requestAnimationFrame(step);
+  };
+
+  const start = () => {
+    stop();
+    if (prefersReducedMotion()) {
+      visibleChars.value = totalChars.value;
+      isDone.value = true;
+      onComplete?.();
+      return;
+    }
+
+    if (visibleChars.value >= totalChars.value) {
+      isDone.value = true;
+      return;
+    }
+
+    isDone.value = false;
+    isTyping.value = true;
+    lastTimestamp = 0;
+    accumulator = 0;
+    rafId = window.requestAnimationFrame(step);
+  };
+
+  const restart = () => {
+    stop();
+    visibleChars.value = 0;
+    isDone.value = false;
+    start();
+  };
+
+  const finishImmediately = () => {
+    stop();
+    visibleChars.value = totalChars.value;
+    isDone.value = true;
+  };
+
+  onUnmounted(stop);
+
   return {
-    jumpToFeature,
-    cleanup: () => {
-      ctx.revert();
-      featureTrigger = null;
+    visibleChars,
+    totalChars,
+    isTyping,
+    isDone,
+    start,
+    stop,
+    restart,
+    finishImmediately,
+  };
+}
+
+/**
+ * Mengobservasi visibilitas elemen untuk memicu animasi hanya saat berada di viewport.
+ */
+export function observeElementVisibility(elRef, { onEnter, onLeave, threshold = 0.28 }) {
+  if (typeof IntersectionObserver === "undefined") {
+    onEnter?.();
+    return () => {};
+  }
+
+  let observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          onEnter?.();
+        } else {
+          onLeave?.();
+        }
+      }
     },
+    { threshold }
+  );
+
+  if (elRef.value) {
+    observer.observe(elRef.value);
+  }
+
+  return () => {
+    observer?.disconnect();
+    observer = null;
   };
 }

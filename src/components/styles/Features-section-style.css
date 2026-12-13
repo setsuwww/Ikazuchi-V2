@@ -1,81 +1,63 @@
-/* Animasi maskot halus & terkontrol */
-.mascot-idle {
-  animation: ikazuchi-float 3.4s ease-in-out infinite;
+/* Caret ketik tipis untuk editor demo */
+.editor-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background-color: #8b5cf6;
+  margin-left: 1px;
+  animation: editor-caret-blink 0.9s steps(2, start) infinite;
 }
 
-.mascot-relaxed {
-  animation: ikazuchi-float 4.2s ease-in-out infinite;
-}
-
-.mascot-scratch-leg {
-  transform-origin: 34px 94px;
-  animation: ikazuchi-scratch 1.15s ease-in-out infinite;
-}
-
-.mascot-sleep-body {
-  animation: ikazuchi-breathe 3.8s ease-in-out infinite;
-}
-
-.mascot-zzz {
-  animation: ikazuchi-zzz 2.6s ease-in-out infinite;
-}
-
-.mascot-zzz-delay {
-  animation: ikazuchi-zzz 2.6s ease-in-out 0.6s infinite;
-}
-
-@keyframes ikazuchi-float {
+@keyframes editor-caret-blink {
   0%,
   100% {
-    transform: translateY(0px);
+    opacity: 1;
   }
   50% {
-    transform: translateY(-4px);
+    opacity: 0;
   }
 }
 
-@keyframes ikazuchi-scratch {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35% {
-    transform: rotate(-7deg);
-  }
-  65% {
-    transform: rotate(4deg);
-  }
+/* Syntax highlighting tema terang (Geist Mono) */
+.tok-plain {
+  color: #18181b;
 }
 
-@keyframes ikazuchi-breathe {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.975);
-  }
+.tok-kw {
+  color: #7c3aed;
+  font-weight: 500;
 }
 
-@keyframes ikazuchi-zzz {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(2px);
-  }
-  50% {
-    opacity: 0.95;
-    transform: translateY(-3px);
-  }
+.tok-fn {
+  color: #0369a1;
+}
+
+.tok-type {
+  color: #0f766e;
+}
+
+.tok-num {
+  color: #b45309;
+}
+
+.tok-cmt {
+  color: #71717a;
+  font-style: italic;
+}
+
+.tok-str {
+  color: #047857;
+}
+
+.tok-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(161, 161, 170, 0.45) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-idle,
-  .mascot-relaxed,
-  .mascot-scratch-leg,
-  .mascot-sleep-body,
-  .mascot-zzz,
-  .mascot-zzz-delay {
+  .editor-caret {
     animation: none;
+    opacity: 0;
   }
 }

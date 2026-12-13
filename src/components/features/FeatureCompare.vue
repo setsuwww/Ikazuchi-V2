@@ -1,121 +1,143 @@
 <script setup>
+import { ref, onMounted, onUnmounted } from "vue";
 import IkazuchiMascot from "../mascot/IkazuchiMascot.vue";
+import CodeTypeEditor from "./CodeTypeEditor.vue";
+import {
+  useCodeTyper,
+  observeElementVisibility,
+} from "../scripts/Features-section-script.js";
 
-defineProps({
-  showDiff: {
-    type: Boolean,
-    default: false,
-  },
-});
+const containerRef = ref(null);
+const showDiffHighlights = ref(false);
+const hasPlayed = ref(false);
 
 const originalLines = [
-  { num: 1, type: "neutral", text: "void renderFrame(Scene* s) {" },
-  { num: 2, type: "removed", text: "-  s->clearLegacyCache();" },
-  { num: 3, type: "modified", text: "~  auto mode = SyncMode::Blocking;" },
-  { num: 4, type: "neutral", text: "   s->draw();" },
-  { num: 5, type: "neutral", text: "}" },
+  { num: 1, state: "normal", tokens: [{ text: "void ", cls: "tok-kw" }, { text: "renderFrame", cls: "tok-fn" }, { text: "(Scene* s) {", cls: "tok-plain" }] },
+  { num: 2, state: "removed", tokens: [{ text: "- s->clearLegacyCache();", cls: "tok-plain" }] },
+  { num: 3, state: "modified", tokens: [{ text: "~ auto m = Sync::Blocking;", cls: "tok-plain" }] },
+  { num: 4, state: "normal", tokens: [{ text: "  s->draw();", cls: "tok-plain" }] },
+  { num: 5, state: "normal", tokens: [{ text: "}", cls: "tok-plain" }] },
 ];
 
 const updatedLines = [
-  { num: 1, type: "neutral", text: "void renderFrame(Scene* s) {" },
-  { num: 2, type: "added", text: "+  s->reuseFrameBuffer();" },
-  { num: 3, type: "modified", text: "~  auto mode = SyncMode::LocalAsync;" },
-  { num: 4, type: "neutral", text: "   s->draw();" },
-  { num: 5, type: "neutral", text: "}" },
+  { num: 1, state: "normal", tokens: [{ text: "void ", cls: "tok-kw" }, { text: "renderFrame", cls: "tok-fn" }, { text: "(Scene* s) {", cls: "tok-plain" }] },
+  { num: 2, state: "added", tokens: [{ text: "+ s->reuseFrameBuffer();", cls: "tok-plain" }] },
+  { num: 3, state: "modified", tokens: [{ text: "~ auto m = Sync::LocalAsync;", cls: "tok-plain" }] },
+  { num: 4, state: "normal", tokens: [{ text: "  s->draw();", cls: "tok-plain" }] },
+  { num: 5, state: "normal", tokens: [{ text: "}", cls: "tok-plain" }] },
 ];
+
+const leftTyper = useCodeTyper(ref(originalLines), {
+  charsPerSecond: 85,
+});
+
+const rightTyper = useCodeTyper(ref(updatedLines), {
+  charsPerSecond: 85,
+  onComplete: () => {
+    showDiffHighlights.value = true;
+  },
+});
+
+function handleReplay() {
+  showDiffHighlights.value = false;
+  leftTyper.restart();
+  rightTyper.restart();
+}
+
+let stopObserve = null;
+
+onMounted(() => {
+  stopObserve = observeElementVisibility(containerRef, {
+    onEnter: () => {
+      if (!hasPlayed.value) {
+        hasPlayed.value = true;
+        leftTyper.start();
+        rightTyper.start();
+      } else {
+        if (!leftTyper.isDone.value) leftTyper.start();
+        if (!rightTyper.isDone.value) rightTyper.start();
+      }
+    },
+    onLeave: () => {
+      leftTyper.stop();
+      rightTyper.stop();
+    },
+  });
+});
+
+onUnmounted(() => {
+  stopObserve?.();
+});
 </script>
 
 <template>
-  <div class="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-    <!-- Left: Copy -->
+  <article
+    ref="containerRef"
+    data-feature-index="2"
+    class="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12"
+  >
+    <!-- Left Column -->
     <div class="lg:col-span-5">
-      <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-violet-400">
+      <div class="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-widest text-violet-600">
         <span>03</span>
-        <span class="h-px w-5 bg-violet-500/60"></span>
+        <span class="h-px w-5 bg-violet-300"></span>
         <span>COMPARE</span>
       </div>
 
-      <h3 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+      <h3 class="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
         See what changed. Understand every difference.
       </h3>
 
-      <p class="mt-4 max-w-md text-sm leading-relaxed text-zinc-400 sm:text-base">
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-zinc-500 sm:text-base">
         Compare two versions of your code and quickly identify what was added,
-        removed, or modified without switching between files.
+        removed, or modified.
       </p>
 
-      <div class="mt-6 flex flex-wrap gap-3 font-mono text-[11px]">
-        <span class="inline-flex items-center gap-1.5 text-emerald-400">
-          <span class="h-2 w-2 rounded-sm bg-emerald-500/70"></span> Added
+      <!-- Concise Diff Summary -->
+      <div class="mt-6 flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+        <span class="inline-flex items-center gap-1.5 rounded-xs border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">
+          +1 Added
         </span>
-        <span class="inline-flex items-center gap-1.5 text-rose-400">
-          <span class="h-2 w-2 rounded-sm bg-rose-500/70"></span> Removed
+        <span class="inline-flex items-center gap-1.5 rounded-xs border border-rose-200 bg-rose-50 px-2.5 py-1 text-rose-700">
+          -1 Removed
         </span>
-        <span class="inline-flex items-center gap-1.5 text-zinc-300">
-          <span class="h-2 w-2 rounded-sm bg-zinc-500/70"></span> Modified
+        <span class="inline-flex items-center gap-1.5 rounded-xs border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-800">
+          ~1 Modified
         </span>
       </div>
     </div>
 
-    <!-- Right: Side-by-Side Diff Panels + Sleeping Mascot -->
-    <div class="relative lg:col-span-7">
+    <!-- Right Column: Side-by-Side Diff + Sleeping Mascot -->
+    <div class="lg:col-span-7">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <!-- Original Code -->
-        <div class="overflow-hidden rounded-xl border border-zinc-800 bg-[#0e0f13]">
-          <div class="flex items-center justify-between border-b border-zinc-800 bg-[#13141a] px-3.5 py-2 font-mono text-[11px]">
-            <span class="text-zinc-300">original.cpp</span>
-            <span class="text-zinc-500">BASE</span>
-          </div>
-          <div class="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed">
-            <div
-              v-for="line in originalLines"
-              :key="line.num"
-              :class="
-                showDiff && line.type === 'removed'
-                  ? 'bg-rose-500/15 text-rose-300'
-                  : showDiff && line.type === 'modified'
-                    ? 'bg-zinc-700/35 text-zinc-200'
-                    : 'text-zinc-400'
-              "
-              class="flex gap-2.5 rounded px-1.5 whitespace-pre transition-colors duration-300"
-            >
-              <span class="w-3 shrink-0 select-none text-right text-zinc-600">{{ line.num }}</span>
-              <span>{{ line.text }}</span>
-            </div>
-          </div>
-        </div>
+        <CodeTypeEditor
+          filename="original.cpp"
+          badge="ORIGINAL"
+          badge-tone="rose"
+          :lines="originalLines"
+          :visible-chars="leftTyper.visibleChars.value"
+          :is-typing="leftTyper.isTyping.value"
+          :show-highlights="showDiffHighlights"
+          :min-rows="5"
+        />
 
-        <!-- Updated Code -->
-        <div class="overflow-hidden rounded-xl border border-zinc-800 bg-[#0e0f13]">
-          <div class="flex items-center justify-between border-b border-zinc-800 bg-[#13141a] px-3.5 py-2 font-mono text-[11px]">
-            <span class="text-zinc-300">updated.cpp</span>
-            <span class="text-emerald-400">UPDATED</span>
-          </div>
-          <div class="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed">
-            <div
-              v-for="line in updatedLines"
-              :key="line.num"
-              :class="
-                showDiff && line.type === 'added'
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : showDiff && line.type === 'modified'
-                    ? 'bg-zinc-700/35 text-zinc-200'
-                    : 'text-zinc-400'
-              "
-              class="flex gap-2.5 rounded px-1.5 whitespace-pre transition-colors duration-300"
-            >
-              <span class="w-3 shrink-0 select-none text-right text-zinc-600">{{ line.num }}</span>
-              <span>{{ line.text }}</span>
-            </div>
-          </div>
-        </div>
+        <CodeTypeEditor
+          filename="updated.cpp"
+          badge="UPDATED"
+          badge-tone="emerald"
+          :lines="updatedLines"
+          :visible-chars="rightTyper.visibleChars.value"
+          :is-typing="rightTyper.isTyping.value"
+          :show-highlights="showDiffHighlights"
+          :show-replay="true"
+          :min-rows="5"
+          @replay="handleReplay"
+        />
       </div>
 
-      <!-- Mascot: Sleeping Pose -->
-      <div class="mt-3 flex items-center justify-end gap-2 pr-1">
-        <span class="font-mono text-[10px] text-zinc-500">quiet diff · resting</span>
-        <IkazuchiMascot pose="sleeping" size="sm" />
+      <div class="mt-3 flex items-center justify-end gap-2.5 pr-1">
+        <IkazuchiMascot pose="sleep" size="md" />
       </div>
     </div>
-  </div>
+  </article>
 </template>

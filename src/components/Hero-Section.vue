@@ -39,7 +39,7 @@ onUnmounted(() => {
   >
     <!-- Two-Area Asymmetric Hero -->
     <div
-      class="relative isolate overflow-hidden lg:flex lg:min-h-[calc(100vh-4rem)] lg:items-center lg:after:pointer-events-none lg:after:absolute lg:after:inset-0 lg:after:z-[1] lg:after:bg-[linear-gradient(to_right,white_0%,white_30%,rgba(255,255,255,0.96)_40%,rgba(255,255,255,0.75)_50%,rgba(255,255,255,0.35)_62%,transparent_78%)]"
+      class="relative isolate overflow-hidden lg:flex lg:min-h-[calc(100vh-4rem)] lg:items-center lg:after:pointer-events-none lg:after:absolute lg:after:inset-0 lg:after:z-[1] lg:after:bg-[linear-gradient(to_right,white_0%,white_10%,rgba(255,255,255,0.96)_30%,rgba(255,255,255,0.75)_50%,rgba(255,255,255,0.35)_70%,transparent_90%)]"
     >
       <!-- Background peta di kanan -->
       <div
@@ -125,7 +125,7 @@ onUnmounted(() => {
           <!-- Platform Switcher Card -->
           <div
             v-if="isMenuOpen"
-            class="mt-5 w-full max-w-xl rounded-xl border border-zinc-200 bg-white p-3 text-left"
+            class="mt-5 w-full max-w-xl rounded-sm border border-zinc-200 bg-white p-3 text-left"
           >
             <div class="divide-y divide-zinc-100">
               <div
@@ -143,7 +143,7 @@ onUnmounted(() => {
                 </div>
                 <a
                   :href="`#installer-${item.os.toLowerCase()}`"
-                  class="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 transition-colors hover:border-violet-600 hover:text-violet-600"
+                  class="rounded-sm border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 transition-colors hover:border-violet-600 hover:text-violet-600"
                 >
                   Download
                 </a>

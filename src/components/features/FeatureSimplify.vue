@@ -1,109 +1,229 @@
 <script setup>
+import { ref, onMounted, onUnmounted } from "vue";
 import IkazuchiMascot from "../mascot/IkazuchiMascot.vue";
+import CodeTypeEditor from "./CodeTypeEditor.vue";
+import {
+    useCodeTyper,
+    observeElementVisibility,
+} from "../scripts/Features-section-script.js";
 
-defineProps({
-  simplified: {
-    type: Boolean,
-    default: false,
-  },
+const containerRef = ref(null);
+const showSimplified = ref(false);
+const hasPlayed = ref(false);
+
+const originalLines = [
+    {
+        num: 1,
+        state: "normal",
+        tokens: [
+            { text: "for ", cls: "tok-kw" },
+            { text: "(", cls: "tok-plain" },
+            { text: "int ", cls: "tok-type" },
+            { text: "i = ", cls: "tok-plain" },
+            { text: "0", cls: "tok-num" },
+            { text: "; i < items.", cls: "tok-plain" },
+            { text: "size", cls: "tok-fn" },
+            { text: "(); i++) {", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 2,
+        state: "complex",
+        tokens: [
+            { text: "    if ", cls: "tok-kw" },
+            { text: "(items[i] != ", cls: "tok-plain" },
+            { text: "nullptr", cls: "tok-kw" },
+            { text: ") {", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 3,
+        state: "complex",
+        tokens: [
+            { text: "        if ", cls: "tok-kw" },
+            { text: "(items[i]->", cls: "tok-plain" },
+            { text: "isActive", cls: "tok-fn" },
+            { text: "()) {", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 4,
+        state: "normal",
+        tokens: [
+            { text: "            ", cls: "tok-plain" },
+            { text: "process", cls: "tok-fn" },
+            { text: "(items[i]);", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 5,
+        state: "normal",
+        tokens: [{ text: "        }", cls: "tok-plain" }],
+    },
+    { num: 6, state: "normal", tokens: [{ text: "    }", cls: "tok-plain" }] },
+    { num: 7, state: "normal", tokens: [{ text: "}", cls: "tok-plain" }] },
+];
+
+const simplifiedLines = [
+    {
+        num: 1,
+        state: "simplified",
+        tokens: [
+            { text: "for ", cls: "tok-kw" },
+            { text: "(", cls: "tok-plain" },
+            { text: "auto", cls: "tok-type" },
+            { text: "* item : items) {", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 2,
+        state: "simplified",
+        tokens: [
+            { text: "    if ", cls: "tok-kw" },
+            { text: "(item && item->", cls: "tok-plain" },
+            { text: "isActive", cls: "tok-fn" },
+            { text: "())", cls: "tok-plain" },
+        ],
+    },
+    {
+        num: 3,
+        state: "normal",
+        tokens: [
+            { text: "        ", cls: "tok-plain" },
+            { text: "process", cls: "tok-fn" },
+            { text: "(item);", cls: "tok-plain" },
+        ],
+    },
+    { num: 4, state: "normal", tokens: [{ text: "}", cls: "tok-plain" }] },
+];
+
+let transitionTimer = null;
+
+const simplifiedTyper = useCodeTyper(ref(simplifiedLines), {
+    charsPerSecond: 75,
 });
 
-const messyLines = [
-  { num: 1, text: "for (int i = 0; i < items.size(); i++) {", highlight: false },
-  { num: 2, text: "    if (items[i] != nullptr) {", highlight: true },
-  { num: 3, text: "        if (items[i]->isActive()) {", highlight: true },
-  { num: 4, text: "            process(items[i]);", highlight: false },
-  { num: 5, text: "        }", highlight: false },
-  { num: 6, text: "    }", highlight: false },
-  { num: 7, text: "}", highlight: false },
-];
+const originalTyper = useCodeTyper(ref(originalLines), {
+    charsPerSecond: 85,
+    onComplete: () => {
+        transitionTimer = window.setTimeout(() => {
+            showSimplified.value = true;
+            simplifiedTyper.restart();
+        }, 260);
+    },
+});
 
-const cleanLines = [
-  { num: 1, text: "for (auto* item : items) {", highlight: true },
-  { num: 2, text: "    if (item && item->isActive())", highlight: true },
-  { num: 3, text: "        process(item);", highlight: false },
-  { num: 4, text: "}", highlight: false },
-];
+function handleReplay() {
+    if (transitionTimer) window.clearTimeout(transitionTimer);
+    showSimplified.value = false;
+    simplifiedTyper.stop();
+    originalTyper.restart();
+}
+
+let stopObserve = null;
+
+onMounted(() => {
+    stopObserve = observeElementVisibility(containerRef, {
+        onEnter: () => {
+            if (!hasPlayed.value) {
+                hasPlayed.value = true;
+                originalTyper.start();
+            } else if (!originalTyper.isDone.value) {
+                originalTyper.start();
+            } else if (showSimplified.value && !simplifiedTyper.isDone.value) {
+                simplifiedTyper.start();
+            }
+        },
+        onLeave: () => {
+            originalTyper.stop();
+            simplifiedTyper.stop();
+        },
+    });
+});
+
+onUnmounted(() => {
+    stopObserve?.();
+    if (transitionTimer) window.clearTimeout(transitionTimer);
+});
 </script>
 
+
 <template>
-  <div class="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-    <!-- Left: Copy -->
-    <div class="lg:col-span-5">
-      <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-violet-400">
-        <span>02</span>
-        <span class="h-px w-5 bg-violet-500/60"></span>
-        <span>SIMPLIFY</span>
-      </div>
+    <article
+        ref="containerRef"
+        data-feature-index="1"
+        class="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12"
+    >
+        <!-- Left Column: Code Editors + Mascot -->
+        <div class="min-w-0 lg:col-span-7">
+            <div class="space-y-3">
+                <CodeTypeEditor
+                    filename="original.cpp"
+                    badge="COMPLEX"
+                    badge-tone="neutral"
+                    :lines="originalLines"
+                    :visible-chars="originalTyper.visibleChars.value"
+                    :is-typing="originalTyper.isTyping.value"
+                    :show-highlights="originalTyper.isDone.value"
+                    :show-replay="true"
+                    :min-rows="7"
+                    @replay="handleReplay"
+                />
 
-      <h3 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-        Cleaner code. Better readability.
-      </h3>
-
-      <p class="mt-4 max-w-md text-sm leading-relaxed text-zinc-400 sm:text-base">
-        Messy and unnecessarily complicated code makes simple tasks harder.
-        Ikazuchi helps make code cleaner, simpler, and easier to understand.
-      </p>
-
-      <div class="mt-6 flex items-center gap-2 font-mono text-xs text-zinc-400">
-        <span class="h-2 w-2 rounded-full bg-violet-500"></span>
-        <span>{{ simplified ? "Flattened nesting: 3 levels → 1" : "Analyzing nested conditions..." }}</span>
-      </div>
-    </div>
-
-    <!-- Right: Code Transformation + Scratching Mascot -->
-    <div class="relative lg:col-span-7">
-      <div class="space-y-3">
-        <!-- Complex Snippet -->
-        <div
-          :class="simplified ? 'border-zinc-800/80 opacity-65' : 'border-zinc-700 opacity-100'"
-          class="overflow-hidden rounded-xl border bg-[#0e0f13] transition-all duration-300"
-        >
-          <div class="flex items-center justify-between border-b border-zinc-800 bg-[#13141a] px-4 py-2 font-mono text-[11px]">
-            <span class="text-zinc-400">original.cpp</span>
-            <span class="text-zinc-500">COMPLEX</span>
-          </div>
-          <div class="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed">
-            <div
-              v-for="line in messyLines"
-              :key="line.num"
-              :class="line.highlight ? 'bg-amber-500/10 text-amber-200' : 'text-zinc-300'"
-              class="flex gap-3 rounded px-1.5 whitespace-pre"
-            >
-              <span class="w-4 shrink-0 select-none text-right text-zinc-600">{{ line.num }}</span>
-              <span>{{ line.text }}</span>
+                <div
+                    :class="
+                        showSimplified
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-45 translate-y-1'
+                    "
+                    class="transition-all duration-300 motion-reduce:transition-none"
+                >
+                    <CodeTypeEditor
+                        filename="simplified.cpp"
+                        badge="SIMPLIFIED"
+                        badge-tone="violet"
+                        :lines="simplifiedLines"
+                        :visible-chars="simplifiedTyper.visibleChars.value"
+                        :is-typing="simplifiedTyper.isTyping.value"
+                        :show-highlights="simplifiedTyper.isDone.value"
+                        :min-rows="4"
+                    />
+                </div>
             </div>
-          </div>
+
+            <div class="mt-3 flex items-center justify-start gap-2.5 pr-1">
+                <IkazuchiMascot pose="scratch" size="md" />
+            </div>
         </div>
 
-        <!-- Simplified Snippet -->
-        <div
-          :class="simplified ? 'border-violet-500/50 opacity-100' : 'border-zinc-800/60 opacity-45'"
-          class="overflow-hidden rounded-xl border bg-[#0e0f13] transition-all duration-300"
-        >
-          <div class="flex items-center justify-between border-b border-zinc-800 bg-[#13141a] px-4 py-2 font-mono text-[11px]">
-            <span class="text-violet-300">simplified.cpp</span>
-            <span class="text-emerald-400">SIMPLIFIED</span>
-          </div>
-          <div class="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed">
+        <!-- Right Column: Feature Description -->
+        <div class="flex flex-col justify-center lg:col-span-5 lg:-translate-y-4">
             <div
-              v-for="line in cleanLines"
-              :key="line.num"
-              :class="line.highlight && simplified ? 'bg-violet-500/15 text-violet-200' : 'text-zinc-200'"
-              class="flex gap-3 rounded px-1.5 whitespace-pre transition-colors duration-300"
+                class="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-widest text-violet-600"
             >
-              <span class="w-4 shrink-0 select-none text-right text-zinc-600">{{ line.num }}</span>
-              <span>{{ line.text }}</span>
+                <span>02</span>
+                <span class="h-px w-5 bg-violet-300"></span>
+                <span>SIMPLIFY</span>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Mascot: Scratching Behind Ear Pose -->
-      <div class="mt-3 flex items-center justify-end gap-2 pr-1">
-        <span class="font-mono text-[10px] text-zinc-500">thinking...</span>
-        <IkazuchiMascot pose="scratch" size="sm" />
-      </div>
-    </div>
-  </div>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
+                Cleaner code. Better readability.
+            </h3>
+
+            <p class="mt-4 max-w-md text-sm leading-relaxed text-zinc-500 sm:text-base">
+                Complex code does not always mean better code. Simplify helps make code
+                easier to understand and maintain.
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                <span class="rounded-xs border border-zinc-200 bg-[#FAFAFA] px-3 py-2 text-zinc-600">
+                    Nesting: <strong class="text-zinc-900">3 → 1</strong>
+                </span>
+
+                <span class="rounded-xs border border-zinc-200 bg-[#FAFAFA] px-3 py-2 text-zinc-600">
+                    Lines: <strong class="text-violet-700">7 → 4</strong>
+                </span>
+            </div>
+        </div>
+    </article>
 </template>

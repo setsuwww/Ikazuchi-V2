@@ -731,8 +731,8 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
 
     const isDesktop = window.innerWidth >= 1024;
     // Spacing lebih rapat dan ukuran dot lebih kecil untuk detail kepulauan
-    const spacing = isDesktop ? 7 : width < 640 ? 5.5 : 6.5;
-    const landRadius = isDesktop ? 1.25 : 1.05;
+    const spacing = isDesktop ? 7 : width < 640 ? 1.5 : 2.5;
+    const landRadius = isDesktop ? 2 : 1.05;
     const oceanRadius = isDesktop ? 1.05 : 1.45;
 
     // Area proyeksi peta Indonesia: kiri dominan di desktop, penuh proporsional di mobile

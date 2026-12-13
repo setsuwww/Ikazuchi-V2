@@ -4,3 +4,18 @@ This template should help get you started developing with Vue 3 in Vite. The tem
 
 Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
 # Ikazuchi-V2
+
+5. Satu hal yang perlu kita rancang dari awal
+Gue ingin Ikazuchi punya tiga prinsip:
+
+1. Offline-first
+
+Aplikasi tetap bisa digunakan tanpa koneksi internet.
+
+2. Privacy-first
+
+File pengguna tidak dikirim ke server mana pun. Semua pemrosesan berlangsung lokal.
+
+3. Resource-efficient
+
+Penggunaan RAM, CPU, dan penyimpanan harus diperhatikan sejak awal.
