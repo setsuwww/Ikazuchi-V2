@@ -1,0 +1,23 @@
+.indonesia-map-mask {
+  /* Styling canvas */
+}
+
+@media (min-width: 1024px) {
+  .indonesia-map-mask {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.35) 15%,
+      rgba(0, 0, 0, 0.7) 35%,
+      rgba(0, 0, 0, 1) 60%
+    );
+
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.35) 15%,
+      rgba(0, 0, 0, 0.7) 35%,
+      rgba(0, 0, 0, 1) 60%
+    );
+  }
+}
