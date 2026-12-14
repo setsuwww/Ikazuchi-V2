@@ -15,124 +15,51 @@ defineProps({
     :aria-label="label"
   >
     <!-- Ground shadow -->
-    <ellipse
-      cx="70"
-      cy="122"
-      rx="40"
-      ry="6"
-      fill="rgba(147, 51, 234, 0.14)"
-    />
+    <ellipse cx="70" cy="122" rx="40" ry="6" fill="rgba(147, 51, 234, 0.14)"/>
 
     <!-- Curled Body Group -->
     <g class="sleep-body">
       <!-- Tail curled beside body -->
       <g class="sleep-tail">
-        <path
-          d="M94 114 C112 114, 118 102, 108 96 C100 92, 95 99, 100 105"
-          fill="#c084fc"
-          stroke="#18181b"
-          stroke-width="3.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
+        <path d="M94 114 C112 114, 118 102, 108 96 C100 92, 95 99, 100 105" fill="#c084fc" stroke="#18181b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
 
       <!-- Curled torso -->
-      <path
-        d="M36 96 C34 86, 46 82, 70 82 C94 82, 106 88, 104 102 C102 114, 90 118, 70 118 C48 118, 38 112, 36 96 Z"
-        fill="#ffffff"
-        stroke="#18181b"
-        stroke-width="3.6"
-        stroke-linejoin="round"
-      />
+      <path d="M36 96 C34 86, 46 82, 70 82 C94 82, 106 88, 104 102 C102 114, 90 118, 70 118 C48 118, 38 112, 36 96 Z" fill="#ffffff" stroke="#18181b" stroke-width="3.6" stroke-linejoin="round"/>
 
       <!-- Relaxed hind legs tucked in -->
       <g class="sleep-hind-legs">
-        <ellipse
-          cx="42"
-          cy="112"
-          rx="9"
-          ry="5.5"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-        />
-        <ellipse
-          cx="97"
-          cy="112"
-          rx="8"
-          ry="5.5"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-        />
+        <ellipse cx="42" cy="112" rx="9" ry="5.5" fill="#ffffff" stroke="#18181b" stroke-width="3.6"/>
+        <ellipse cx="97" cy="112" rx="8" ry="5.5" fill="#ffffff" stroke="#18181b" stroke-width="3.6"/>
       </g>
 
       <!-- Relaxed front paws resting forward -->
       <g class="sleep-front-paws">
-        <ellipse
-          cx="58"
-          cy="114"
-          rx="7.5"
-          ry="5"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-        />
-        <ellipse
-          cx="82"
-          cy="114"
-          rx="7.5"
-          ry="5"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-        />
+        <ellipse cx="58" cy="114" rx="7.5" ry="5" fill="#ffffff" stroke="#18181b" stroke-width="3.6"/>
+        <ellipse cx="82" cy="114" rx="7.5" ry="5" fill="#ffffff" stroke="#18181b" stroke-width="3.6"/>
       </g>
     </g>
 
     <!-- Lowered Head Assembly -->
     <g class="sleep-head">
       <!-- Lightning crest -->
-      <path
-        d="M65 22 L75 22 L70 31 L77 31 L63 43 L67 33 L61 33 Z"
-        fill="#9333ea"
-        stroke="#18181b"
-        stroke-width="3.2"
-        stroke-linejoin="round"
-      />
+      <path d="M65 22 L75 22 L70 31 L77 31 L63 43 L67 33 L61 33 Z" fill="#9333ea" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round"/>
 
       <!-- Relaxed Left Ear -->
       <g class="sleep-ear-left">
-        <path
-          d="M34 57 L28 36 L52 47 Z"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-          stroke-linejoin="round"
-        />
+        <path d="M34 57 L28 36 L52 47 Z" fill="#ffffff" stroke="#18181b" stroke-width="3.6" stroke-linejoin="round"/>
         <polygon points="35,52 32,41 46,48" fill="#a855f7" />
       </g>
 
       <!-- Relaxed Right Ear -->
       <g class="sleep-ear-right">
-        <path
-          d="M106 57 L112 36 L88 47 Z"
-          fill="#ffffff"
-          stroke="#18181b"
-          stroke-width="3.6"
-          stroke-linejoin="round"
-        />
+        <path d="M106 57 L112 36 L88 47 Z" fill="#ffffff" stroke="#18181b" stroke-width="3.6" stroke-linejoin="round"/>
         <polygon points="105,52 108,41 94,48" fill="#a855f7" />
       </g>
 
       <!-- Rounded head -->
       <path
-        d="M32 70 C25 68, 25 61, 32 57 C34 49, 45 45, 70 45 C95 45, 106 49, 108 57 C115 61, 115 68, 108 70 C110 87, 98 98, 70 98 C42 98, 30 87, 32 70 Z"
-        fill="#ffffff"
-        stroke="#18181b"
-        stroke-width="3.6"
-        stroke-linejoin="round"
+        d="M32 70 C25 68, 25 61, 32 57 C34 49, 45 45, 70 45 C95 45, 106 49, 108 57 C115 61, 115 68, 108 70 C110 87, 98 98, 70 98 C42 98, 30 87, 32 70 Z" fill="#ffffff" stroke="#18181b" stroke-width="3.6" stroke-linejoin="round"
       />
 
       <!-- Face screen -->
@@ -140,24 +67,12 @@ defineProps({
 
       <!-- Left eye: Gentle curved sleeping line -->
       <g class="sleep-eye-left">
-        <path
-          d="M48 72 Q55 77 62 72"
-          fill="none"
-          stroke="#a855f7"
-          stroke-width="3.2"
-          stroke-linecap="round"
-        />
+        <path d="M48 72 Q55 77 62 72" fill="none" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round"/>
       </g>
 
       <!-- Right eye: Gentle curved sleeping line -->
       <g class="sleep-eye-right">
-        <path
-          d="M78 72 Q85 77 92 72"
-          fill="none"
-          stroke="#a855f7"
-          stroke-width="3.2"
-          stroke-linecap="round"
-        />
+        <path d="M78 72 Q85 77 92 72" fill="none" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round"/>
       </g>
     </g>
 
