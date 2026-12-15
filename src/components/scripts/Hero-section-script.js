@@ -731,7 +731,7 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
 
     const isDesktop = window.innerWidth >= 1024;
     // Spacing lebih rapat dan ukuran dot lebih kecil untuk detail kepulauan
-    const spacing = isDesktop ? 7 : width < 640 ? 1.5 : 2.5;
+    const spacing = isDesktop ? 7 : width < 640 ? 5 : 7;
     const landRadius = isDesktop ? 2 : 1.05;
     const oceanRadius = isDesktop ? 1.05 : 1.45;
 
@@ -797,6 +797,7 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
           land,
           baseRadius: land ? landRadius : oceanRadius,
           glow: 0,
+          angle: 0, // sudut rotasi awal (0 = kotak tegak)
         });
       }
     }
@@ -811,7 +812,7 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
     const activeDots = [];
     let hasMotion = pointer.active && !prefersReducedMotion;
 
-    // Batch 1: Gambar seluruh dot non-aktif (laut/grid) dalam 1 draw call
+    // Batch 1: Gambar seluruh dot laut statis dalam 1 draw call
     ctx.fillStyle = "rgba(161, 161, 170, 0.18)";
     ctx.beginPath();
     for (let i = 0; i < dots.length; i++) {
@@ -832,7 +833,24 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
 
       dot.glow += (targetGlow - dot.glow) * 0.18;
 
-      if (dot.glow > 0.015) {
+      // Putar kotak daratan saat hover, lalu kembalikan ke sudut kelipatan 90° saat lepas
+      if (dot.land && !prefersReducedMotion) {
+        if (targetGlow > 0.01) {
+          dot.angle += 0.035 * (0.4 + dot.glow);
+        } else if (dot.angle !== 0) {
+          const nearestRightAngle =
+            Math.round(dot.angle / (Math.PI / 2)) * (Math.PI / 2);
+          dot.angle += (nearestRightAngle - dot.angle) * 0.14;
+
+          if (Math.abs(nearestRightAngle - dot.angle) < 0.015) {
+            dot.angle = 0;
+          }
+        }
+      }
+
+      const isAnimating = dot.glow > 0.015 || (dot.land && dot.angle !== 0);
+
+      if (isAnimating) {
         hasMotion = true;
         activeDots.push(dot);
       } else {
@@ -845,19 +863,19 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
     }
     ctx.fill();
 
-    // Batch 2: Gambar seluruh dot daratan Indonesia statis dalam 1 draw call
+    // Batch 2: Gambar seluruh KOTAK daratan Indonesia statis dalam 1 draw call
     ctx.fillStyle = "rgba(49, 65, 88, 0.56)";
     ctx.beginPath();
     for (let i = 0; i < dots.length; i++) {
       const dot = dots[i];
-      if (dot.land && dot.glow === 0) {
-        ctx.moveTo(dot.x + dot.baseRadius, dot.y);
-        ctx.arc(dot.x, dot.y, dot.baseRadius, 0, Math.PI * 2);
+      if (dot.land && dot.glow === 0 && dot.angle === 0) {
+        const half = dot.baseRadius;
+        ctx.rect(dot.x - half, dot.y - half, half * 2, half * 2);
       }
     }
     ctx.fill();
 
-    // Batch 3: Gambar hanya dot yang terpengaruh hover pointer
+    // Batch 3: Gambar dot/kotak yang sedang terpengaruh hover pointer
     for (let i = 0; i < activeDots.length; i++) {
       const dot = activeDots[i];
       const maxBoost = dot.land ? 1.75 : 0.95;
@@ -871,9 +889,22 @@ export function setupDottedMap(canvasRef, mapContainerRef, heroRef) {
         (dot.land ? 0.56 : 0.18) + dot.glow * (dot.land ? 0.39 : 0.5);
 
       ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
-      ctx.fill();
+
+      if (dot.land) {
+        // Tambahkan offset 45° (Math.PI / 4) saat glow aktif agar langsung membentuk belah ketupat sambil berputar
+        const size = radius * 2;
+        const renderAngle = dot.angle + dot.glow * (Math.PI / 4);
+
+        ctx.save();
+        ctx.translate(dot.x, dot.y);
+        ctx.rotate(renderAngle);
+        ctx.fillRect(-radius, -radius, size, size);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     if (hasMotion) {

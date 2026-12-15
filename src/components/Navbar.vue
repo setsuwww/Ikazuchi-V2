@@ -1,10 +1,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
+import { RouterLink } from "vue-router";
 
 defineProps({
   versionLabel: {
     type: String,
-    default: "v1.4.0 Release",
+    default: "v1.0.0 Release",
   },
 });
 
@@ -57,9 +58,11 @@ onUnmounted(() => {
           aria-label="Primary navigation"
           class="hidden items-center gap-7 text-sm text-zinc-600 md:flex"
         >
+          <RouterLink to="/" class="transition-colors hover:text-zinc-950">Home</RouterLink>
           <a href="#features" class="transition-colors hover:text-zinc-950">Features</a>
           <a href="#donate" class="transition-colors hover:text-zinc-950">Support</a>
           <a href="#download" class="transition-colors hover:text-zinc-950">Download</a>
+          <RouterLink to="/changelog" class="transition-colors hover:text-zinc-950">Changelog</RouterLink>
         </nav>
 
         <div class="flex items-center gap-3">

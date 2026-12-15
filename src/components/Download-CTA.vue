@@ -246,9 +246,6 @@ watch(
               }"
             >{{ asciiArt[item.id] }}</pre>
 
-            <!-- Traveling Light -->
-            <div class="ascii-light"></div>
-
             <!-- Vertical Fade -->
             <div class="ascii-fade"></div>
           </div>
@@ -432,70 +429,6 @@ watch(
   transition:
     color 300ms ease,
     opacity 300ms ease;
-}
-
-/* Traveling Light Effect */
-.ascii-light {
-  position: absolute;
-  z-index: 1;
-
-  top: 0;
-  bottom: 0;
-  left: -45%;
-
-  width: 40%;
-
-  pointer-events: none;
-  opacity: 0;
-
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(var(--ascii-glow), 0.02) 15%,
-    rgba(var(--ascii-glow), 0.12) 40%,
-    rgba(var(--ascii-glow), 0.28) 50%,
-    rgba(var(--ascii-glow), 0.12) 60%,
-    rgba(var(--ascii-glow), 0.02) 85%,
-    transparent 100%
-  );
-
-  filter: blur(12px);
-  transform: skewX(-15deg);
-}
-
-/* Light Beam */
-.ascii-light::after {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-
-  width: 2px;
-
-  background: rgba(var(--ascii-glow), 0.7);
-
-  box-shadow:
-    0 0 8px rgba(var(--ascii-glow), 0.5),
-    0 0 18px rgba(var(--ascii-glow), 0.35),
-    0 0 30px rgba(var(--ascii-glow), 0.2);
-}
-
-/* Hover Animation */
-.group:hover .ascii-light {
-  opacity: 1;
-  animation: ascii-scan 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes ascii-scan {
-  0% {
-    left: -45%;
-  }
-
-  100% {
-    left: 115%;
-  }
 }
 
 /* Vertical Fade */
