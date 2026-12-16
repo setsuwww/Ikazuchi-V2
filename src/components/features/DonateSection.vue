@@ -232,7 +232,7 @@ onUnmounted(() => {
                         :href="buyMeACoffeeUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="donate-coffee-btn relative isolate inline-flex h-11 items-center justify-center overflow-hidden rounded-sm bg-violet-600 px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+                        class="donate-coffee-btn relative isolate inline-flex h-11 items-center justify-center overflow-hidden rounded-sm bg-violet-600 px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-violet-700 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                     >
                         <span class="relative z-10">Buy Me a Coffee</span>
                     </a>
@@ -241,7 +241,7 @@ onUnmounted(() => {
                         :href="githubUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="donate-btn-github backdrop-blur-sm inline-flex h-11 items-center justify-center gap-2 rounded-sm border px-5 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+                        class="donate-btn-github backdrop-blur-sm inline-flex h-11 items-center justify-center gap-2 rounded-sm border px-5 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                     >
                         <svg
                             class="h-4 w-4"

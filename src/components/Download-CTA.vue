@@ -345,7 +345,7 @@ watch(
                 v-if="item.available"
                 :href="item.downloadUrl"
                 download
-                class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-offset-2 motion-reduce:transition-none"
                 :class="{
                   'hover:border-[#2563EB] hover:bg-[#2563EB] active:border-[#1D4ED8] active:bg-[#1D4ED8] focus-visible:outline-[#2563EB]':
                     item.id === 'windows',
